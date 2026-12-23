@@ -18,7 +18,7 @@ PS4_REGIONS={
     3: {'start': 0x413A08, 'end': 0x413A08 + 0x2098C0},
 }
 
-SLOT_SIZE = 0x61D040  # size of one save slot
+SLOT_SIZE = 0x2098C0  # size of one save slot's data region (excluding the 0x200-byte checksum that follows it)
 
 
 def read_file(file_path):
@@ -75,6 +75,8 @@ def ps4_to_pc(ps4_slot, pc_slot):
         )
 
         pc_data_encrypted = PC.encrypt_save(bytearray(pc_data_decrypted))
+        if len(pc_data_encrypted) != len(pc_data):
+            raise ValueError('Output size differs from the original PC save - aborting')
 
         out_path = filedialog.asksaveasfilename(
             title='Select where to save your PC save',
